@@ -140,13 +140,18 @@ function App() {
       text += "\n";
     });
 
-    const blob = new Blob([text], { type: "text/plain" });
+    // 先頭のBOM（\uFEFF）と charset=utf-8 で「これはUTF-8です」と明示する
+    // → Androidのテキストアプリでも文字化けしない
+    const blob = new Blob(["\uFEFF" + text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = "旅のしおり.txt";
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    // スマホはダウンロード開始が遅れることがあるので、少し待ってから片付ける
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
